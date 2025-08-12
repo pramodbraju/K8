@@ -92,7 +92,7 @@ func (c *Client) getConn(opts ...grpc.DialOption) (*grpcConnectionWrapper, error
 		}
 
 		authInterceptor := interceptor.New(interceptor.Options{
-			UserKeyProvider: client.NewKeyProvider("talos/keys"),
+			UserKeyProvider: getKeyProvider(),
 			ContextName:     contextName,
 			Identity:        sideroV1.Identity,
 			ClientName:      "Talos",
@@ -110,6 +110,15 @@ func (c *Client) getConn(opts ...grpc.DialOption) (*grpcConnectionWrapper, error
 	}
 
 	return c.makeConnection(target, creds, dialOpts)
+}
+
+func getKeyProvider() *client.KeyProvider {
+	talosDir, err := clientconfig.GetTalosDirectory()
+	if err != nil {
+		return client.NewKeyProvider("talos/keys")
+	}
+
+	return client.NewKeyProviderWithFallback("talos/keys", talosDir, "keys", true)
 }
 
 func buildTLSConfig(configContext *clientconfig.Context) (*tls.Config, error) {
