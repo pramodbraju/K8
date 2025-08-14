@@ -103,7 +103,7 @@ func Upgrade(ctx context.Context, cluster UpgradeProvider, options UpgradeOption
 
 	options.Log("discovered controlplane nodes %q", options.controlPlaneNodes)
 
-	if options.UpgradeWorkerNodes {
+	if options.UpgradeKubelet {
 		options.workerNodes, err = k8sClient.NodeIPs(ctx, machinetype.TypeWorker)
 		if err != nil {
 			return fmt.Errorf("error fetching worker nodes: %w", err)
