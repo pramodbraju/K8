@@ -103,7 +103,7 @@ func Upgrade(ctx context.Context, cluster UpgradeProvider, options UpgradeOption
 
 	options.Log("discovered controlplane nodes %q", options.controlPlaneNodes)
 
-	if options.UpgradeKubelet {
+	if options.UpgradeWorkerNodes {
 		options.workerNodes, err = k8sClient.NodeIPs(ctx, machinetype.TypeWorker)
 		if err != nil {
 			return fmt.Errorf("error fetching worker nodes: %w", err)
@@ -151,8 +151,10 @@ func Upgrade(ctx context.Context, cluster UpgradeProvider, options UpgradeOption
 		return fmt.Errorf("failed updating kube-proxy: %w", err)
 	}
 
-	if err = upgradeKubelet(ctx, cluster, options); err != nil {
-		return fmt.Errorf("failed upgrading kubelet: %w", err)
+	if options.UpgradeKubelet {
+		if err = upgradeKubelet(ctx, cluster, options); err != nil {
+			return fmt.Errorf("failed upgrading kubelet: %w", err)
+		}
 	}
 
 	objects, err := getManifests(ctx, cluster)

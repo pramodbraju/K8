@@ -29,6 +29,7 @@ type UpgradeOptions struct {
 	LogOutput            io.Writer
 	PrePullImages        bool
 	UpgradeKubelet       bool
+	UpgradeWorkerNodes   bool
 	DryRun               bool
 	EncoderOpt           encoder.Option
 
